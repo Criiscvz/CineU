@@ -1,16 +1,2 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import React from 'react';
-import { useColorScheme } from 'react-native';
-
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
-}
+import { Stack } from 'expo-router/stack'; import { StatusBar } from 'expo-status-bar'; import { AuthProvider } from '@/context/auth-context'; import { colors } from '@/styles/theme';
+export default function Root(){return <AuthProvider><StatusBar style="light"/><Stack screenOptions={{contentStyle:{backgroundColor:colors.background},headerStyle:{backgroundColor:colors.background},headerTintColor:colors.text,headerShadowVisible:false,headerBackButtonDisplayMode:'minimal'}}><Stack.Screen name="index" options={{headerShown:false}}/><Stack.Screen name="login" options={{headerShown:false}}/><Stack.Screen name="register" options={{title:'Crear cuenta'}}/><Stack.Screen name="(user)" options={{headerShown:false}}/><Stack.Screen name="movie/[id]" options={{title:'Película',headerTransparent:true}}/><Stack.Screen name="seats/[showtimeId]" options={{title:'Selecciona tus asientos'}}/><Stack.Screen name="confirmation" options={{title:'Reserva confirmada',headerBackVisible:false}}/><Stack.Screen name="admin" options={{headerShown:false}}/></Stack></AuthProvider>}

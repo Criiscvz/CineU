@@ -1,56 +1,62 @@
-# Welcome to your Expo app 👋
+# CineU
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil de cine con Expo SDK 54, React Native, Express, Prisma y PostgreSQL. La app consume la API; nunca se conecta directamente a PostgreSQL.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Instalación
 
 ```bash
-npm run reset-project
+npm install
+cd backend
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Base de datos
 
-### Other setup steps
+Configura `backend/.env` y crea la base `cine_u_db`. Con Docker:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+docker compose up -d postgres
+cd backend
+npx prisma migrate dev
+npx prisma db seed
+```
 
-## Learn more
+## Ejecutar
 
-To learn more about developing your project with Expo, look at the following resources:
+Backend:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+cd backend
+npm run dev
+```
 
-## Join the community
+Expo, desde otra terminal en la raíz:
 
-Join our community of developers creating universal apps.
+```bash
+npx expo start -c
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## URL de la API
+
+- Celular físico: `EXPO_PUBLIC_API_URL=http://IP_DE_TU_PC:3000/api`
+- Android Emulator: `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000/api`
+- Web: `EXPO_PUBLIC_API_URL=http://localhost:3000/api`
+
+Después de cambiar `.env`, reinicia Expo con `npx expo start -c`.
+
+## Usuarios iniciales
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| ADMIN | admin@cineu.com | password123 |
+| USER | user@cineu.com | password123 |
+
+## Verificación
+
+```bash
+npx expo-doctor
+npx tsc --noEmit
+cd backend
+npx prisma validate
+npm run build
+```

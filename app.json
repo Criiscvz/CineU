@@ -1,38 +1,57 @@
 {
   "expo": {
-    "name": "cineflix-mobile",
-    "slug": "cineflix-mobile",
+    "name": "CineU",
+    "slug": "cineu",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "cineflixmobile",
-    "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/cine-u-logo.png",
+    "scheme": "cineu",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/cine-u-logo.png",
+      "infoPlist": {
+        "NSCameraUsageDescription": "CineU necesita usar la cámara para tomar fotos.",
+        "NSPhotoLibraryUsageDescription": "CineU necesita acceder a tu galería para elegir imágenes.",
+        "NSLocationWhenInUseUsageDescription": "CineU necesita tu ubicación para asociarla a tus comentarios si lo autorizas."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#080808",
+        "foregroundImage": "./assets/images/cine-u-logo.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/cine-u-logo.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#000000",
+          "image": "./assets/images/cine-u-logo.png",
+          "imageWidth": 180,
           "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "image": "./assets/images/cine-u-logo.png",
+            "imageWidth": 180
           }
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CineU necesita acceder a tu galería para elegir imágenes.",
+          "cameraPermission": "CineU necesita usar la cámara para tomar fotos."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CineU necesita tu ubicación para asociarla a tus comentarios si lo autorizas."
         }
       ]
     ],

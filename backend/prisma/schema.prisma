@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+enum MovieStatus {
+  ACTIVE
+  INACTIVE
+}
+enum MovieCategory {
+  NORMAL
+  PRESALE
+  PREMIERE
+}
+enum RoomType {
+  TWO_D
+  THREE_D
+  VIP
+  XD
+}
+enum ShowtimeStatus {
+  ACTIVE
+  INACTIVE
+}
+enum SeatStatus {
+  AVAILABLE
+  DISABLED
+}
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(USER)
+  avatarUrl    String?
+  phone        String?
+  city         String?
+  bio          String?
+  favoriteCinemaId Int?
+  favoriteGenres   String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  reservations Reservation[]
+  favorites    Favorite[]
+  comments     Comment[]
+  favoriteCinema Cinema?     @relation("FavoriteCinema", fields: [favoriteCinemaId], references: [id], onDelete: SetNull)
+}
+
+model Movie {
+  id              Int         @id @default(autoincrement())
+  title           String
+  synopsis        String
+  genre           String
+  durationMinutes Int
+  classification  String
+  posterUrl       String
+  bannerUrl       String
+  trailerUrl      String?
+  releaseDate     DateTime
+  status          MovieStatus @default(ACTIVE)
+  category        MovieCategory @default(NORMAL)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  showtimes       Showtime[]
+  favorites       Favorite[]
+  comments        Comment[]
+}
+
+model City {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  cinemas Cinema[]
+}
+
+model Cinema {
+  id        Int        @id @default(autoincrement())
+  name      String
+  cityId    Int
+  address   String
+  city      City       @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  rooms     Room[]
+  showtimes Showtime[]
+  comments  Comment[]
+  favoredBy User[]     @relation("FavoriteCinema")
+}
+
+model Room {
+  id          Int        @id @default(autoincrement())
+  cinemaId    Int
+  name        String
+  roomType    RoomType
+  totalRows   Int
+  seatsPerRow Int
+  cinema      Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  seats       Seat[]
+  showtimes   Showtime[]
+  @@unique([cinemaId, name])
+}
+
+model Showtime {
+  id           Int            @id @default(autoincrement())
+  movieId      Int
+  cinemaId     Int
+  roomId       Int
+  showDate     DateTime
+  showTime     String
+  price        Decimal        @db.Decimal(10, 2)
+  language     String
+  format       String
+  status       ShowtimeStatus @default(ACTIVE)
+  movie        Movie          @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  cinema       Cinema         @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  room         Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+}
+
+model Seat {
+  id               Int               @id @default(autoincrement())
+  roomId           Int
+  row              String
+  number           Int
+  status           SeatStatus        @default(AVAILABLE)
+  room             Room              @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  reservationSeats ReservationSeat[]
+  @@unique([roomId, row, number])
+}
+
+model Reservation {
+  id              Int               @id @default(autoincrement())
+  userId          Int
+  showtimeId      Int
+  total           Decimal           @db.Decimal(10, 2)
+  reservationCode String            @unique
+  status          ReservationStatus @default(CONFIRMED)
+  createdAt       DateTime          @default(now())
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showtime        Showtime          @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
+  seats           ReservationSeat[]
+}
+
+model ReservationSeat {
+  id            Int         @id @default(autoincrement())
+  reservationId Int
+  seatId        Int
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  seat          Seat        @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  @@unique([reservationId, seatId])
+}
+
+model Favorite {
+  id      Int   @id @default(autoincrement())
+  userId  Int
+  movieId Int
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  @@unique([userId, movieId])
+}
+
+model Promotion {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  imageUrl    String
+  active      Boolean  @default(true)
+  startDate   DateTime
+  endDate     DateTime
+}
+
+model Comment {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  movieId      Int?
+  cinemaId     Int?
+  comment      String
+  imageUrl     String?
+  locationText String?
+  latitude     Decimal? @db.Decimal(10, 7)
+  longitude    Decimal? @db.Decimal(10, 7)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie        Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  cinema       Cinema?  @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+}
